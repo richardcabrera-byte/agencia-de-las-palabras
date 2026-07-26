@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Agencia de las Palabras</title>
+  <style>
+    :root{
+      --azul:#244d7a;
+      --azul2:#3a6ea5;
+      --crema:#fffaf0;
+      --amarillo:#f1c453;
+      --verde:#3d8a63;
+      --rojo:#bd4b4b;
+      --texto:#24313f;
+      --borde:#d7dfeb;
+      --blanco:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Verdana,Arial,sans-serif;
+      background:
+        linear-gradient(rgba(255,250,240,.94),rgba(255,250,240,.94)),
+        repeating-linear-gradient(0deg,#ddd 0 1px,transparent 1px 28px);
+      color:var(--texto);
+      min-height:100vh;
+    }
+    .container{max-width:980px;margin:auto;padding:18px}
+    .hero{
+      background:linear-gradient(135deg,var(--azul),var(--azul2));
+      color:white;border-radius:22px;padding:24px;text-align:center;
+      box-shadow:0 10px 24px rgba(36,77,122,.2)
+    }
+    .hero h1{margin:0;font-size:clamp(2rem,6vw,3.2rem)}
+    .hero p{margin:8px 0 0}
+    .badges,.tools,.actions,.modes,.status{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center
+    }
+    .badges{margin-top:14px}
+    .badge{
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
+      border-radius:999px;padding:7px 11px;font-size:.9rem
+    }
+    .card{
+      margin-top:18px;background:var(--blanco);border:2px solid var(--borde);
+      border-radius:20px;padding:22px;box-shadow:0 8px 20px rgba(36,77,122,.08)
+    }
+    h2,h3{color:var(--azul)}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .mini{
+      background:var(--crema);border:1px solid var(--borde);
+      border-radius:15px;padding:14px
+    }
+    .mini h3{margin-top:0}
+    button{
+      font:inherit;cursor:pointer;border-radius:14px;transition:.15s
+    }
+    button:hover,button:focus,input:focus{
+      outline:3px solid rgba(241,196,83,.7);transform:translateY(-1px)
+    }
+    .primary{
+      border:0;background:var(--azul);color:#fff;padding:13px 18px;font-weight:700
+    }
+    .secondary{
+      border:0;background:var(--verde);color:#fff;padding:12px 16px;font-weight:700
+    }
+    .light{
+      background:#fff;color:var(--texto);border:2px solid var(--borde);
+      padding:10px 13px;font-weight:700
+    }
+    .light.active{background:var(--azul);color:#fff;border-color:var(--azul)}
+    button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .hidden{display:none!important}
+    .status{justify-content:space-between}
+    .progress{height:12px;flex:1;min-width:170px;background:#e5ecf5;border-radius:999px;overflow:hidden}
+    .bar{height:100%;background:var(--amarillo);width:0;transition:.3s}
+    .case{
+      margin-top:16px;border:2px dashed var(--azul2);border-radius:18px;
+      background:#f8fbff;padding:18px;text-align:center
+    }
+    .case-number{font-weight:700;color:var(--azul)}
+    .clue{
+      min-height:90px;display:flex;align-items:center;justify-content:center;
+      font-size:clamp(1.5rem,4vw,2.4rem);padding:10px
+    }
+    .question{font-size:clamp(1.15rem,3vw,1.55rem);font-weight:700}
+    .options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+    .option{
+      background:white;border:2px solid var(--borde);padding:14px;text-align:left
+    }
+    .option.correct{background:#e7f7ee;border-color:var(--verde)}
+    .option.wrong{background:#fdeaea;border-color:var(--rojo)}
+    .write{max-width:520px;margin:16px auto 0}
+    label{display:block;text-align:left;font-weight:700;margin-bottom:7px}
+    input{
+      width:100%;border:2px solid var(--borde);border-radius:14px;
+      padding:13px;font-size:1.05rem
+    }
+    .feedback{
+      margin-top:15px;min-height:70px;border-radius:14px;
+      background:var(--crema);border:1px solid var(--borde);padding:14px
+    }
+    .choice-theme{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+    .theme{
+      border:2px solid var(--borde);background:#fff;padding:16px;text-align:center
+    }
+    .theme.selected{border-color:var(--azul);background:#edf5ff}
+    .result{text-align:center}
+    .score{font-size:3rem;color:var(--azul);font-weight:800}
+    .note{font-size:.93rem;color:#586675}
+    body.large{font-size:120%}
+    body.simple *{letter-spacing:.04em;line-height:1.7}
+    body.contrast{background:#000;color:#fff}
+    body.contrast .card,body.contrast .case,body.contrast .mini,
+    body.contrast .option,body.contrast .light,body.contrast input,
+    body.contrast .feedback,body.contrast .theme{
+      background:#111;color:#fff;border-color:#fff
+    }
+    body.contrast h2,body.contrast h3,body.contrast .case-number{color:#fff}
+    footer{text-align:center;padding:20px;font-size:.9rem}
+    @media(max-width:720px){
+      .grid3,.options,.choice-theme{grid-template-columns:1fr}
+      .container{padding:10px}
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <section class="hero">
+    <div style="font-size:3.6rem" aria-hidden="true">🕵️‍♀️🔎📚</div>
+    <h1>La Agencia de las Palabras</h1>
+    <p>Juego inclusivo de Lengua y Literatura para 5.º de EGB</p>
+    <div class="badges">
+      <span class="badge">8 casos</span>
+      <span class="badge">2 rangos de detective</span>
+      <span class="badge">Elección o escritura</span>
+      <span class="badge">Audio y pistas</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tools" aria-label="Herramientas de accesibilidad">
+      <button class="light" id="hearIntro" type="button">🔊 Escuchar instrucciones</button>
+      <button class="light" id="largeBtn" type="button">A+ Letra grande</button>
+      <button class="light" id="simpleBtn" type="button">Lectura espaciada</button>
+      <button class="light" id="contrastBtn" type="button">◐ Alto contraste</button>
+    </div>
+  </section>
+
+  <section class="card" id="intro">
+    <h2>Bienvenido a la agencia</h2>
+    <p>Tu misión es resolver casos relacionados con sustantivos, verbos, adjetivos y oraciones. Antes de comenzar, elige el escenario que más te motive.</p>
+
+    <div class="choice-theme">
+      <button class="theme selected" data-theme="escuela" type="button">
+        <div style="font-size:2.7rem">🏫</div>
+        <strong>Casos de la escuela</strong>
+      </button>
+      <button class="theme" data-theme="naturaleza" type="button">
+        <div style="font-size:2.7rem">🌿</div>
+        <strong>Casos de la naturaleza</strong>
+      </button>
+    </div>
+
+    <div class="grid3">
+      <div class="mini">
+        <h3>👀 Representación</h3>
+        <p>Palabras, ejemplos, íconos, colores, pistas y lectura en voz alta.</p>
+      </div>
+      <div class="mini">
+        <h3>✍️ Acción y expresión</h3>
+        <p>Responde seleccionando una tarjeta o escribiendo la respuesta.</p>
+      </div>
+      <div class="mini">
+        <h3>⭐ Implicación</h3>
+        <p>Elige escenario, supera rangos, recibe retroalimentación y repite los casos.</p>
+      </div>
+    </div>
+
+    <p class="note"><strong>Adaptación curricular no significativa:</strong> se ofrece lectura en voz alta, letra ampliada, espaciado de lectura, alto contraste, pistas, ausencia de límite de tiempo y posibilidad de completar solo el rango inicial.</p>
+
+    <div class="actions">
+      <button class="primary" id="startBtn" type="button">Abrir el primer expediente</button>
+    </div>
+  </section>
+
+  <main class="card hidden" id="game" aria-live="polite">
+    <div class="status">
+      <strong id="rankLabel">Detective inicial</strong>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <strong id="pointsLabel">0 puntos</strong>
+    </div>
+
+    <section class="case">
+      <div class="case-number" id="caseNumber"></div>
+      <div class="clue" id="clue"></div>
+      <div class="question" id="question"></div>
+
+      <div class="actions" style="margin-top:14px">
+        <button class="light" id="speakBtn" type="button">🔊 Escuchar caso</button>
+        <button class="light" id="hintBtn" type="button">💡 Solicitar pista</button>
+      </div>
+
+      <div class="modes" style="margin-top:14px">
+        <button class="light active" id="cardsMode" type="button">Responder con tarjetas</button>
+        <button class="light" id="writeMode" type="button">Responder escribiendo</button>
+      </div>
+
+      <div class="options" id="options"></div>
+
+      <div class="write hidden" id="writeBox">
+        <label for="answerInput">Escribe tu respuesta:</label>
+        <input id="answerInput" type="text" autocomplete="off">
+        <div class="actions" style="margin-top:10px">
+          <button class="secondary" id="checkBtn" type="button">Revisar respuesta</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback">Observa las pistas y elige cómo responder.</div>
+
+      <div class="actions" style="margin-top:14px">
+        <button class="primary hidden" id="nextBtn" type="button">Siguiente expediente</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="card hidden result" id="result">
+    <h2 id="resultTitle">Rango completado</h2>
+    <div class="score" id="finalScore">0/4</div>
+    <p id="resultText"></p>
+    <div class="actions">
+      <button class="secondary hidden" id="advancedBtn" type="button">Continuar al rango avanzado</button>
+      <button class="primary" id="restartBtn" type="button">Reiniciar investigación</button>
+    </div>
+  </section>
+
+  <footer>
+    Área: Lengua y Literatura · 5.º EGB · Recurso basado en el Diseño Universal para el Aprendizaje
+  </footer>
+</div>
+
+<script>
+const cases = {
+  escuela: {
+    initial: [
+      {
+        clue:"📘 libro · 🪑 silla · 🧑 estudiante",
+        q:"¿Qué clase de palabras nombran personas, animales, objetos o lugares?",
+        options:["Sustantivos","Verbos","Adjetivos","Conectores"],
+        answer:"Sustantivos",
+        hint:"Piensa en las palabras que sirven para poner nombre.",
+        explain:"Los sustantivos nombran personas, animales, objetos, lugares o ideas."
+      },
+      {
+        clue:"✍️ escribir · 📖 leer · 🏃 correr",
+        q:"¿A qué clase pertenecen las palabras que expresan acciones?",
+        options:["Adjetivos","Verbos","Sustantivos","Artículos"],
+        answer:"Verbos",
+        hint:"Son palabras que indican lo que alguien hace.",
+        explain:"Los verbos expresan acciones, estados o procesos."
+      },
+      {
+        clue:"mochila pesada · aula luminosa · cuaderno ordenado",
+        q:"¿Qué tipo de palabras describen cómo son los sustantivos?",
+        options:["Verbos","Adjetivos","Sustantivos","Pronombres"],
+        answer:"Adjetivos",
+        hint:"Estas palabras agregan cualidades.",
+        explain:"Los adjetivos describen o califican a los sustantivos."
+      },
+      {
+        clue:"La estudiante lee un cuento.",
+        q:"¿Cuál es el verbo de la oración?",
+        options:["estudiante","lee","cuento","La"],
+        answer:"lee",
+        hint:"Busca la palabra que indica la acción.",
+        explain:"La palabra «lee» expresa la acción realizada por la estudiante."
+      }
+    ],
+    advanced: [
+      {
+        clue:"El profesor amable explica la lección.",
+        q:"¿Cuál es el adjetivo de la oración?",
+        options:["profesor","amable","explica","lección"],
+        answer:"amable",
+        hint:"Busca la palabra que describe al profesor.",
+        explain:"«Amable» es el adjetivo porque describe una cualidad del profesor."
+      },
+      {
+        clue:"Los niños juegan en el patio.",
+        q:"¿Cuál es el sujeto de la oración?",
+        options:["Los niños","juegan","en el patio","patio"],
+        answer:"Los niños",
+        hint:"Pregunta: ¿quiénes realizan la acción?",
+        explain:"«Los niños» es el sujeto porque realiza la acción de jugar."
+      },
+      {
+        clue:"biblioteca / silenciosa / es / La",
+        q:"Ordena mentalmente las palabras. ¿Cuál es la oración correcta?",
+        options:["La biblioteca es silenciosa.","Biblioteca la silenciosa es.","Es la silenciosa biblioteca.","Silenciosa biblioteca la es."],
+        answer:"La biblioteca es silenciosa.",
+        hint:"Empieza con el artículo «La» y termina con la cualidad.",
+        explain:"La oración correcta mantiene un orden lógico: sujeto, verbo y cualidad."
+      },
+      {
+        clue:"María dibuja un paisaje colorido.",
+        q:"¿Qué palabra funciona como sustantivo común?",
+        options:["María","dibuja","paisaje","colorido"],
+        answer:"paisaje",
+        hint:"No busques un nombre propio, sino el nombre general de una cosa.",
+        explain:"«Paisaje» es un sustantivo común; «María» es un sustantivo propio."
+      }
+    ]
+  },
+  naturaleza: {
+    initial: [
+      {
+        clue:"🌳 árbol · 🐦 ave · ⛰️ montaña",
+        q:"¿Qué clase de palabras nombran seres, objetos y lugares?",
+        options:["Sustantivos","Verbos","Adjetivos","Preposiciones"],
+        answer:"Sustantivos",
+        hint:"Son palabras que sirven para nombrar.",
+        explain:"Los sustantivos nombran seres, objetos, lugares o ideas."
+      },
+      {
+        clue:"🌱 crecer · 🕊️ volar · 🌊 fluir",
+        q:"¿Qué clase de palabras expresan estas acciones?",
+        options:["Artículos","Sustantivos","Verbos","Adjetivos"],
+        answer:"Verbos",
+        hint:"Indican algo que ocurre o se realiza.",
+        explain:"Los verbos expresan acciones, estados o procesos."
+      },
+      {
+        clue:"río caudaloso · flor pequeña · bosque verde",
+        q:"¿Qué palabras indican cualidades?",
+        options:["Adjetivos","Verbos","Sustantivos","Pronombres"],
+        answer:"Adjetivos",
+        hint:"Describen cómo es algo.",
+        explain:"Los adjetivos describen cualidades de los sustantivos."
+      },
+      {
+        clue:"El colibrí vuela rápidamente.",
+        q:"¿Cuál es el verbo de la oración?",
+        options:["colibrí","vuela","rápidamente","El"],
+        answer:"vuela",
+        hint:"Identifica la acción del colibrí.",
+        explain:"«Vuela» es el verbo porque expresa la acción."
+      }
+    ],
+    advanced: [
+      {
+        clue:"La mariposa brillante descansa en la hoja.",
+        q:"¿Cuál es el adjetivo?",
+        options:["mariposa","brillante","descansa","hoja"],
+        answer:"brillante",
+        hint:"Busca la cualidad de la mariposa.",
+        explain:"«Brillante» describe a la mariposa y funciona como adjetivo."
+      },
+      {
+        clue:"Los árboles protegen el suelo.",
+        q:"¿Cuál es el sujeto?",
+        options:["Los árboles","protegen","el suelo","suelo"],
+        answer:"Los árboles",
+        hint:"Pregunta quiénes realizan la acción.",
+        explain:"«Los árboles» es el sujeto de la oración."
+      },
+      {
+        clue:"canta / pájaro / El / alegre",
+        q:"¿Cuál es la oración ordenada correctamente?",
+        options:["El pájaro canta alegre.","Canta el alegre pájaro.","Pájaro el canta alegre.","Alegre canta pájaro el."],
+        answer:"El pájaro canta alegre.",
+        hint:"Empieza con «El pájaro» y luego coloca la acción.",
+        explain:"La oración correcta presenta un orden claro y comprensible."
+      },
+      {
+        clue:"El volcán cubre el valle con ceniza gris.",
+        q:"¿Cuál es el sustantivo común que nombra una formación natural elevada?",
+        options:["volcán","cubre","gris","con"],
+        answer:"volcán",
+        hint:"Es la palabra que nombra una formación de la naturaleza.",
+        explain:"«Volcán» es un sustantivo común que nombra una formación natural."
+      }
+    ]
+  }
+};
+
+let theme = "escuela";
+let rank = "initial";
+let index = 0;
+let points = 0;
+let locked = false;
+let mode = "cards";
+
+const intro = document.getElementById("intro");
+const game = document.getElementById("game");
+const result = document.getElementById("result");
+const clue = document.getElementById("clue");
+const question = document.getElementById("question");
+const options = document.getElementById("options");
+const feedback = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const writeBox = document.getElementById("writeBox");
+const answerInput = document.getElementById("answerInput");
+const cardsMode = document.getElementById("cardsMode");
+const writeMode = document.getElementById("writeMode");
+const advancedBtn = document.getElementById("advancedBtn");
+
+function normalize(text){
+  return text.trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[.,;:¿?¡!]/g,"");
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    alert("La lectura en voz alta no está disponible en este navegador.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "es-ES";
+  voice.rate = 0.9;
+  speechSynthesis.speak(voice);
+}
+
+document.querySelectorAll(".theme").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    theme = btn.dataset.theme;
+    document.querySelectorAll(".theme").forEach(b=>b.classList.remove("selected"));
+    btn.classList.add("selected");
+  });
+});
+
+function start(selectedRank){
+  rank = selectedRank;
+  index = 0;
+  points = 0;
+  locked = false;
+  intro.classList.add("hidden");
+  result.classList.add("hidden");
+  game.classList.remove("hidden");
+  setMode("cards");
+  render();
+}
+
+function currentList(){
+  return cases[theme][rank];
+}
+
+function render(){
+  locked = false;
+  const item = currentList()[index];
+  document.getElementById("rankLabel").textContent =
+    `${rank === "initial" ? "Detective inicial" : "Detective avanzado"} · Caso ${index+1} de ${currentList().length}`;
+  document.getElementById("pointsLabel").textContent = `${points} puntos`;
+  document.getElementById("bar").style.width = `${(index/currentList().length)*100}%`;
+  document.getElementById("caseNumber").textContent = `Expediente ${index+1}`;
+  clue.textContent = item.clue;
+  question.textContent = item.q;
+  feedback.textContent = "Observa las pistas y elige cómo responder.";
+  nextBtn.classList.add("hidden");
+  answerInput.value = "";
+  answerInput.disabled = false;
+
+  options.innerHTML = "";
+  item.options.forEach(text=>{
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.type = "button";
+    btn.textContent = text;
+    btn.addEventListener("click",()=>check(text,btn));
+    options.appendChild(btn);
+  });
+}
+
+function setMode(selectedMode){
+  if(locked) return;
+  mode = selectedMode;
+  options.classList.toggle("hidden",mode!=="cards");
+  writeBox.classList.toggle("hidden",mode!=="write");
+  cardsMode.classList.toggle("active",mode==="cards");
+  writeMode.classList.toggle("active",mode==="write");
+  feedback.textContent = mode==="cards"
+    ? "Selecciona una tarjeta."
+    : "Escribe la palabra o la oración y revisa tu respuesta.";
+}
+
+function check(value,button=null){
+  if(locked) return;
+  if(!value || !value.trim()){
+    feedback.textContent = "Escribe una respuesta antes de revisarla.";
+    return;
+  }
+  locked = true;
+  const item = currentList()[index];
+  const correct = normalize(value) === normalize(item.answer);
+
+  [...options.children].forEach(btn=>{
+    btn.disabled = true;
+    if(normalize(btn.textContent) === normalize(item.answer)) btn.classList.add("correct");
+  });
+  answerInput.disabled = true;
+
+  if(correct){
+    points++;
+    if(button) button.classList.add("correct");
+    feedback.textContent = `✅ Caso resuelto. ${item.explain}`;
+  }else{
+    if(button) button.classList.add("wrong");
+    feedback.textContent = `🔎 Revisa la evidencia. ${item.explain}`;
+  }
+
+  document.getElementById("pointsLabel").textContent = `${points} puntos`;
+  nextBtn.classList.remove("hidden");
+}
+
+function finish(){
+  game.classList.add("hidden");
+  result.classList.remove("hidden");
+  document.getElementById("finalScore").textContent = `${points}/${currentList().length}`;
+  document.getElementById("resultTitle").textContent =
+    rank==="initial" ? "Rango inicial completado" : "Rango avanzado completado";
+
+  const message = points===4
+    ? "Excelente investigación. Identificaste correctamente las pistas lingüísticas."
+    : points>=2
+      ? "Buen trabajo. Puedes repetir los expedientes y utilizar las pistas para mejorar."
+      : "Cada intento ayuda a aprender. Activa el audio, la lectura espaciada y las pistas antes de volver a investigar.";
+
+  document.getElementById("resultText").textContent = message;
+  advancedBtn.classList.toggle("hidden",rank!=="initial");
+  document.getElementById("bar").style.width = "100%";
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>start("initial"));
+advancedBtn.addEventListener("click",()=>start("advanced"));
+document.getElementById("restartBtn").addEventListener("click",()=>{
+  result.classList.add("hidden");
+  intro.classList.remove("hidden");
+});
+nextBtn.addEventListener("click",()=>{
+  index++;
+  if(index<currentList().length) render();
+  else finish();
+});
+cardsMode.addEventListener("click",()=>setMode("cards"));
+writeMode.addEventListener("click",()=>setMode("write"));
+document.getElementById("checkBtn").addEventListener("click",()=>check(answerInput.value));
+answerInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter") check(answerInput.value);
+});
+document.getElementById("hintBtn").addEventListener("click",()=>{
+  const item=currentList()[index];
+  feedback.textContent=`💡 Pista: ${item.hint}`;
+  speak(`Pista. ${item.hint}`);
+});
+document.getElementById("speakBtn").addEventListener("click",()=>{
+  const item=currentList()[index];
+  speak(`${item.clue}. ${item.q}`);
+});
+document.getElementById("hearIntro").addEventListener("click",()=>speak(
+  "Bienvenido a La Agencia de las Palabras. Elige un escenario y resuelve casos sobre sustantivos, verbos, adjetivos y oraciones. Puedes responder seleccionando una tarjeta o escribiendo. No existe límite de tiempo. Puedes usar audio, pistas, letra grande, lectura espaciada y alto contraste. El rango avanzado es opcional."
+));
+document.getElementById("largeBtn").addEventListener("click",()=>document.body.classList.toggle("large"));
+document.getElementById("simpleBtn").addEventListener("click",()=>document.body.classList.toggle("simple"));
+document.getElementById("contrastBtn").addEventListener("click",()=>document.body.classList.toggle("contrast"));
+</script>
+</body>
+</html>
